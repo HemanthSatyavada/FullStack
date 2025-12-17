@@ -3,14 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Input from "../components/Input.jsx";
 import Button from "../components/Button.jsx";
 import Checkbox from "../components/Checkbox.jsx";
-import {
-  validateName,
-  validateLastName,
-  validateEmail,
-  validatePhone,
-  validatePassword,
-  validateAddress,
-} from "../utils/validators.js";
+import {validateName,validateLastName,validateEmail,validatePhone,validatePassword,validateAddress} from "../utils/validators.js";
 
 export default function Register() {
   const nav = useNavigate();

@@ -2,8 +2,6 @@ import { Routes, Route, Link, Navigate } from 'react-router-dom';
 import Register from './pages/Register.jsx';
 import Review from './pages/Review.jsx';
 import Welcome from './pages/Welcome.jsx';
-import UploadContent from './api/content/upload/UploadContent.jsx';
-import ContentList from './api/content/ContentList.jsx';
 
 export default function App() {
   const hasUser = !!sessionStorage.getItem('user');

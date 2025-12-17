@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-export default function UploadContent({ uploaderUserId }) {
+export default function UploadContent({ uploaderUserId, onSuccess }) {
   const [meta, setMeta] = useState({
     title: "",
     genre: "",
@@ -29,6 +29,7 @@ export default function UploadContent({ uploaderUserId }) {
       const data = await res.json();
       console.log("Uploaded:", data);
       alert("Upload successful!");
+      if (onSuccess) onSuccess();
     } catch (err) {
       console.error(err);
       alert("Upload failed");

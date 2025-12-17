@@ -45,7 +45,8 @@ public class ContentRoutes extends RouteBuilder implements UploadGateway {
             exchange.getIn().setBody(bytes);
             exchange.getIn().setHeader("fileName", fileName);
             getContext().createProducerTemplate().send("direct:upload-to-s3", exchange);
-            return "s3://" + bucket + "/" + baseFolder + fileName;
+            return "https://" + bucket + ".s3." + region + ".amazonaws.com/" + baseFolder + fileName;
+
         } catch (Exception e) {
             throw new RuntimeException("S3 upload failed", e);
         }

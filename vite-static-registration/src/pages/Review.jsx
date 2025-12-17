@@ -11,7 +11,7 @@ export default function Review() {
     if (data) setForm(JSON.parse(data));
   }, []);
 
- async function submit() {
+  async function submit() {
     try {
       console.log("Submitting:", JSON.stringify(form));
 
@@ -23,10 +23,10 @@ export default function Review() {
       if (!res.ok) throw new Error("Failed to register");
       const data = await res.json();
       console.log("Registered user ID:", data.userId);
-      sessionStorage.setItem("user", JSON.stringify({ ...form, userId: data.userId }));
 
-      //  sessionStorage.setItem("userId", data.userId);
-      nav("/welcome"); 
+      // Save full user object for Welcome page
+      sessionStorage.setItem("user", JSON.stringify({ ...form, userId: data.userId }));
+      nav("/welcome");
     } catch (err) {
       console.error(err);
       alert("Registration failed");
