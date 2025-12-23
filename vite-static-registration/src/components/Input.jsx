@@ -1,19 +1,32 @@
-export default function Input({ label, type = 'text', value, onChange, placeholder, error, rightIcon, ...props }) {
+export default function Input({
+  label,
+  type = 'text',
+  value,
+  onChange,
+  placeholder,
+  error,
+  rightIcon,
+  ...props
+}) {
   return (
-    <div>
-      {label && <label className="label">{label}</label>}
-      <div className="inline" style={{ justifyContent: 'space-between' }}>
+    <div className="mb-3">
+      {label && <label className="form-label">{label}</label>}
+      <div className="input-group">
         <input
-          className="input"
           type={type}
           value={value}
           onChange={e => onChange?.(e.target.value)}
           placeholder={placeholder}
+          className={`form-control ${error ? 'is-invalid' : ''}`}
           {...props}
         />
-        {rightIcon}
+        {rightIcon && (
+          <span className="input-group-text" style={{ cursor: 'pointer' }}>
+            {rightIcon}
+          </span>
+        )}
       </div>
-      {error && <div className="error">{error}</div>}
+      {error && <div className="invalid-feedback d-block">{error}</div>}
     </div>
   );
 }

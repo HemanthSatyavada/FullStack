@@ -1,10 +1,17 @@
-export default function Button({ children, variant = 'primary', onClick, type = 'button', disabled }) {
-  const cls = ['btn'];
-  if (variant === 'secondary') cls.push('secondary');
-  if (variant === 'danger') cls.push('danger');
-  if (variant === 'success') cls.push('success');
+export default function Button({
+  children,
+  variant = 'primary',
+  onClick,
+  type = 'button',
+  disabled
+}) {
   return (
-    <button className={cls.join(' ')} onClick={onClick} type={type} disabled={disabled}>
+    <button
+      type={type}
+      disabled={disabled}
+      onClick={onClick}
+      className={`btn btn-${variant}`}
+    >
       {children}
     </button>
   );

@@ -27,17 +27,27 @@ public class ContentServiceImpl implements ContentService {
 
     @Override
     @Transactional
-    public ContentResponse upload(ContentRequest meta, MultipartFile file) {
-        String s3Url = uploadGateway.uploadToS3(file, meta.getTitle());
-        uploadGateway.publishUploadEvent(meta.getTitle(), meta.getGenre(), meta.getType(), s3Url);
+    public ContentResponse upload(MultipartFile file, String title, String genre, String type, Long uploaderUserId) {
+        // Upload file to S3
+        String s3Url = uploadGateway.uploadToS3(file, title);
 
-        User uploader = userRepo.findById(meta.getUploaderUserId())
+        // Publish SNS/SQS event
+        uploadGateway.publishUploadEvent(title, genre, type, s3Url);
+
+        // Find uploader
+        User uploader = userRepo.findById(uploaderUserId)
                 .orElseThrow(() -> new IllegalArgumentException("Uploader not found"));
 
-        Content entity = mapDtoToEntity(meta, s3Url, uploader);
+        // Map to entity
+        Content entity = mapDtoToEntity(title, genre, type, s3Url, uploader);
+
+        // Save to DB
         entity = contentRepo.save(entity);
+
+        // Map to response
         return mapEntityToResponse(entity);
     }
+
 
     @Override
     public List<ContentResponse> listAll() {
@@ -51,15 +61,16 @@ public class ContentServiceImpl implements ContentService {
     }
 
     // Private mappers
-    private Content mapDtoToEntity(ContentRequest meta, String s3Url, User uploader) {
+    private Content mapDtoToEntity(String title, String genre, String type, String s3Url, User uploader) {
         Content c = new Content();
-        c.setTitle(meta.getTitle());
-        c.setGenre(meta.getGenre());
-        c.setType(meta.getType());
+        c.setTitle(title);
+        c.setGenre(genre);
+        c.setType(type);
         c.setPdfUrl(s3Url);
         c.setUploader(uploader);
         return c;
     }
+
 
     private ContentResponse mapEntityToResponse(Content c) {
         ContentResponse r = new ContentResponse();

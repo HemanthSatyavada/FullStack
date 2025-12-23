@@ -1,11 +1,7 @@
 package com.example.manga_reader.controller;
 
-
-
-import com.example.manga_reader.model.ContentRequest;
 import com.example.manga_reader.model.ContentResponse;
 import com.example.manga_reader.service.ContentService;
-import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -17,14 +13,19 @@ import java.util.List;
 public class ContentController {
     private final ContentService service;
 
-    public ContentController(ContentService service) { this.service = service; }
+    public ContentController(ContentService service) {
+        this.service = service;
+    }
 
     @PostMapping("/upload")
     public ResponseEntity<ContentResponse> upload(
-            @RequestPart("meta") @Valid ContentRequest meta,
-            @RequestPart("file") MultipartFile file) {
-
-        ContentResponse res = service.upload(meta, file);
+            @RequestParam("file") MultipartFile file,
+            @RequestParam("title") String title,
+            @RequestParam("genre") String genre,
+            @RequestParam("type") String type,
+            @RequestParam("uploaderUserId") Long uploaderUserId
+    ) {
+        ContentResponse res = service.upload(file, title, genre, type, uploaderUserId);
         return ResponseEntity.ok(res);
     }
 
@@ -41,7 +42,6 @@ public class ContentController {
     @GetMapping("/{id}/download")
     public ResponseEntity<String> download(@PathVariable Long id) {
         ContentResponse res = service.getById(id);
-        return ResponseEntity.ok(res.getPdfUrl()); // frontend can use this URL/key to open/download
+        return ResponseEntity.ok(res.getPdfUrl());
     }
 }
-

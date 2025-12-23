@@ -1,7 +1,7 @@
 package com.example.manga_reader.routes;
 
-
 import org.apache.camel.Exchange;
+import org.apache.camel.ProducerTemplate;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.support.DefaultExchange;
 import org.springframework.beans.factory.annotation.Value;
@@ -10,8 +10,12 @@ import com.example.manga_reader.service.UploadGateway;
 
 @Component
 public class ContentRoutes extends RouteBuilder implements UploadGateway {
+    private final ProducerTemplate producerTemplate;
 
-    @Value("${aws.region}") String region;
+    public ContentRoutes(ProducerTemplate producerTemplate) {
+        this.producerTemplate = producerTemplate;
+    }
+
     @Value("${aws.s3.bucket}") String bucket;
     @Value("${aws.s3.baseFolder}") String baseFolder;
     @Value("${aws.sns.topicArn}") String topicArn;
@@ -23,16 +27,17 @@ public class ContentRoutes extends RouteBuilder implements UploadGateway {
                 .process(exchange -> {
                     String fileName = exchange.getIn().getHeader("fileName", String.class);
                     exchange.getIn().setHeader("CamelAwsS3Key", baseFolder + fileName);
+                    exchange.getIn().setHeader("CamelAwsS3ContentType", "application/pdf");
                 })
-                .toD("aws2-s3://" + bucket + "?region=" + region + "&useDefaultCredentialsProvider=true")
+                .to("aws2-s3://" + bucket + "?amazonS3Client=#s3Client")
                 .log("Uploaded ${header.fileName} to S3 bucket " + bucket);
 
         from("direct:notify-sns")
-                .toD("aws2-sns://" + topicArn + "?region=" + region + "&useDefaultCredentialsProvider=true")
+                .to("aws2-sns://" + topicArn + "?amazonSNSClient=#snsClient")
                 .log("SNS notification sent: ${body}");
 
         from("direct:send-sqs")
-                .toD("aws2-sqs://" + queueArn + "?region=" + region + "&useDefaultCredentialsProvider=true")
+                .to("aws2-sqs://" + queueArn + "?amazonSQSClient=#sqsClient")
                 .log("SQS message sent: ${body}");
     }
 
@@ -44,9 +49,9 @@ public class ContentRoutes extends RouteBuilder implements UploadGateway {
             Exchange exchange = new DefaultExchange(getContext());
             exchange.getIn().setBody(bytes);
             exchange.getIn().setHeader("fileName", fileName);
-            getContext().createProducerTemplate().send("direct:upload-to-s3", exchange);
-            return "https://" + bucket + ".s3." + region + ".amazonaws.com/" + baseFolder + fileName;
+            producerTemplate.send("direct:upload-to-s3", exchange);
 
+            return "https://" + bucket + ".s3.ap-south-1.amazonaws.com/" + baseFolder + fileName;
         } catch (Exception e) {
             throw new RuntimeException("S3 upload failed", e);
         }
@@ -56,7 +61,7 @@ public class ContentRoutes extends RouteBuilder implements UploadGateway {
     public void publishUploadEvent(String title, String genre, String type, String s3Url) {
         String payload = String.format("{\"title\":\"%s\",\"genre\":\"%s\",\"type\":\"%s\",\"pdfUrl\":\"%s\"}",
                 title, genre, type, s3Url);
-        getContext().createProducerTemplate().sendBody("direct:notify-sns", payload);
-        getContext().createProducerTemplate().sendBody("direct:send-sqs", payload);
+        producerTemplate.sendBody("direct:notify-sns", payload);
+        producerTemplate.sendBody("direct:send-sqs", payload);
     }
 }
