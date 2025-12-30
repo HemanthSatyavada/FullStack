@@ -25,7 +25,7 @@ export default function Login() {
       const data = await res.json();
       sessionStorage.setItem("user", JSON.stringify(data));
       sessionStorage.setItem("token", data.token);
-      nav("/welcome");
+      nav("/home");
     } catch {
       setError("Invalid email or password");
     }

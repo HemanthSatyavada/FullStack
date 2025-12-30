@@ -1,0 +1,47 @@
+.landing-hero {
+  height: 100vh;
+  background: linear-gradient(
+      rgba(0, 0, 0, 0.65),
+      rgba(0, 0, 0, 0.85)
+    ),
+    url("/src/assets/hero.jpg") center/cover no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.landing-overlay {
+  text-align: center;
+  color: white;
+}
+
+.landing-overlay h1 {
+  font-size: 48px;
+  margin-bottom: 10px;
+}
+
+.landing-overlay p {
+  font-size: 18px;
+  opacity: 0.9;
+}
+
+.landing-overlay button {
+  margin-top: 30px;
+  padding: 14px 28px;
+  font-size: 16px;
+  background: #ff4757;
+  border: none;
+  color: white;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.landing-about {
+  padding: 80px;
+  background: #0f0f0f;
+  color: #ddd;
+}
+
+.landing-about h2 {
+  margin-bottom: 20px;
+}

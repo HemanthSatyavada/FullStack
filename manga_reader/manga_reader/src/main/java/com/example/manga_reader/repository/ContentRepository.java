@@ -9,5 +9,6 @@ import java.util.List;
 public interface ContentRepository extends JpaRepository<Content, Long> {
     List<Content> findByType(String type);
     List<Content> findByGenre(String genre);
+    boolean existsByTitleIgnoreCase(String title);
 }
 

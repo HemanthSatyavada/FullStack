@@ -1,102 +1,64 @@
 import { useState } from "react";
-import Button from "../components/Button.jsx";
+import { useNavigate } from "react-router-dom";
+import { getUserId } from "../utils/auth";
+import "../styles/UploadContent.css";
 
-export default function UploadContent({ uploaderUserId, onSuccess }) {
+export default function UploadContent() {
+  const navigate = useNavigate();
+
   const [title, setTitle] = useState("");
   const [genre, setGenre] = useState("");
-  const [type, setType] = useState("manga");
-  const [file, setFile] = useState(null);
-  const [success, setSuccess] = useState("");
+  const [type, setType] = useState("Manga");
+  const [pdf, setPdf] = useState(null);
+  const [image, setImage] = useState(null);
   const [error, setError] = useState("");
 
-  async function handleUpload(e) {
-    e.preventDefault();
-    setError("");
-    setSuccess("");
+  const handleUpload = async () => {
+    const formData = new FormData();
 
-    if (!file) {
-      setError("Please select a PDF file");
-      return;
-    }
+    formData.append("title", title);
+    formData.append("genre", genre);
+    formData.append("type", type);
+    formData.append("uploaderId", getUserId());
+    formData.append("pdf", pdf);
+    formData.append("image", image);
 
     try {
-      const token = sessionStorage.getItem("token");
-
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("title", title);
-      formData.append("genre", genre);
-      formData.append("type", type);
-      formData.append("uploaderUserId", uploaderUserId);
-
-      const res = await fetch("http://localhost:8081/api/content/upload", {
-        method: "POST",
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-        body: formData
-      });
+      const res = await fetch(
+        "http://localhost:8081/api/content/upload",
+        {
+          method: "POST",
+          body: formData
+        }
+      );
 
       if (!res.ok) throw new Error();
-
-      // ✅ UI SUCCESS FEEDBACK
-      setSuccess("✅ Content uploaded successfully");
-
-      // ✅ Clear form (UI only)
-      setTitle("");
-      setGenre("");
-      setType("manga");
-      setFile(null);
-
-      // ✅ Tell parent to refresh list
-      onSuccess?.();
-
+      navigate("/home");
     } catch {
-      setError("Upload failed. Try again.");
+      setError("Upload failed");
     }
-  }
+  };
 
   return (
-    <div className="card p-3 mb-3">
-      <h5>Upload Content</h5>
+    <div className="upload-page">
+      <div className="upload-card">
+        <h2 className="upload-title">Upload New Content</h2>
 
-      <form onSubmit={handleUpload}>
-        <input
-          className="form-control mb-2"
-          placeholder="Title"
-          value={title}
-          onChange={e => setTitle(e.target.value)}
-        />
+        <input placeholder="Title" onChange={e => setTitle(e.target.value)} />
+        <input placeholder="Genre" onChange={e => setGenre(e.target.value)} />
 
-        <input
-          className="form-control mb-2"
-          placeholder="Genre"
-          value={genre}
-          onChange={e => setGenre(e.target.value)}
-        />
-
-        <select
-          className="form-select mb-2"
-          value={type}
-          onChange={e => setType(e.target.value)}
-        >
-          <option value="manga">Manga</option>
-          <option value="manhwa">Manhwa</option>
+        <select onChange={e => setType(e.target.value)}>
+          <option>Manga</option>
+          <option>Manhwa</option>
         </select>
 
-        <input
-          className="form-control mb-2"
-          type="file"
-          accept="application/pdf"
-          onChange={e => setFile(e.target.files[0])}
-        />
+        <input type="file" accept=".pdf" onChange={e => setPdf(e.target.files[0])} />
+        <input type="file" accept="image/*" onChange={e => setImage(e.target.files[0])} />
 
-        <Button variant="success" type="submit">
-          Upload
-        </Button>
-      </form>
+        {error && <p className="upload-error">{error}</p>}
 
-      {/* ✅ UI MESSAGES */}
-      {success && <div className="alert alert-success mt-3">{success}</div>}
-      {error && <div className="alert alert-danger mt-3">{error}</div>}
+        <button onClick={handleUpload}>Upload</button>
+      </div>
     </div>
   );
 }

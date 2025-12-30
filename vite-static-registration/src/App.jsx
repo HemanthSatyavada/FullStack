@@ -1,18 +1,27 @@
 import { Routes, Route } from "react-router-dom";
-import Login from "./pages/Login.jsx";
-import Register from "./pages/Register.jsx";
-import Review from "./pages/Review.jsx";
-import Welcome from "./pages/Welcome.jsx";
+import Landing from "./pages/Landing";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import BulkUpload from "./pages/BulkUpload";
+import UploadContent from "./pages/UploadContent";
+import Navbar from "./components/Navbar";
+import "./App.css";
+import Home from "./pages/Home";
+import Review from "./pages/Review";
 
 export default function App() {
   return (
-    <div className="container">
+    <>
+      <Navbar />
       <Routes>
-        <Route path="/" element={<Login />} />
+        <Route path="/" element={<Landing />} />
+        <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/review" element={<Review />} />
-        <Route path="/welcome" element={<Welcome />} />
+        <Route path="/home" element={<Home />} />
+        <Route path="/upload" element={<UploadContent />} />
+        <Route path="/bulk-upload" element={<BulkUpload />} />
       </Routes>
-    </div>
+    </>
   );
 }

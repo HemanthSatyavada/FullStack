@@ -1,0 +1,29 @@
+.content-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 24px;
+  padding: 40px;
+}
+
+.content-card {
+  background: #0f172a;
+  border-radius: 12px;
+  overflow: hidden;
+  transition: transform 0.3s;
+}
+
+.content-card:hover {
+  transform: scale(1.05);
+}
+
+.content-image {
+  width: 100%;
+  height: 260px;
+  object-fit: cover;
+}
+
+.content-info {
+  padding: 10px;
+  color: white;
+  text-align: center;
+}

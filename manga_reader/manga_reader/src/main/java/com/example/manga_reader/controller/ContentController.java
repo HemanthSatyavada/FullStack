@@ -11,22 +11,25 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/content")
 public class ContentController {
+
     private final ContentService service;
 
     public ContentController(ContentService service) {
         this.service = service;
     }
 
-    @PostMapping("/upload")
+    @PostMapping(value = "/upload", consumes = "multipart/form-data")
     public ResponseEntity<ContentResponse> upload(
-            @RequestParam("file") MultipartFile file,
+            @RequestPart("pdf") MultipartFile pdf,
+            @RequestPart("image") MultipartFile image,
             @RequestParam("title") String title,
             @RequestParam("genre") String genre,
             @RequestParam("type") String type,
-            @RequestParam("uploaderUserId") Long uploaderUserId
+            @RequestParam("uploaderId") Long uploaderId
     ) {
-        ContentResponse res = service.upload(file, title, genre, type, uploaderUserId);
-        return ResponseEntity.ok(res);
+        return ResponseEntity.ok(
+                service.upload(pdf, image, title, genre, type, uploaderId)
+        );
     }
 
     @GetMapping
@@ -35,13 +38,7 @@ public class ContentController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ContentResponse> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(service.getById(id));
-    }
-
-    @GetMapping("/{id}/download")
-    public ResponseEntity<String> download(@PathVariable Long id) {
-        ContentResponse res = service.getById(id);
-        return ResponseEntity.ok(res.getPdfUrl());
+    public ContentResponse get(@PathVariable Long id) {
+        return service.getById(id);
     }
 }

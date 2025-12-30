@@ -41,9 +41,6 @@ public class UserServiceImpl implements UserService {
         u.setEmail(req.getEmail());
         u.setPhone(req.getPhone());
         String hash = BCrypt.hashpw(req.getPassword(), BCrypt.gensalt());
-
-        // BCrypt.checkpw(rawpassword, storedHash);
-
         u.setPasswordHash(hash);
         return u;
     }

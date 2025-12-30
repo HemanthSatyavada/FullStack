@@ -14,14 +14,13 @@ public class AWSConfig {
 
     @Bean
     public AwsCredentialsProvider awsCredentialsProvider() {
-        // ✅ One provider reused everywhere
         return DefaultCredentialsProvider.create();
     }
 
     @Bean
     public S3Client s3Client(AwsCredentialsProvider provider) {
         return S3Client.builder()
-                .region(Region.AP_SOUTH_1) // or inject via @Value if you want dynamic
+                .region(Region.AP_SOUTH_1)
                 .credentialsProvider(provider)
                 .build();
     }

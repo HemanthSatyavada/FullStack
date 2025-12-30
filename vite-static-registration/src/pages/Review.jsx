@@ -26,7 +26,7 @@ export default function Review() {
 
       // Save full user object for Welcome page
       sessionStorage.setItem("user", JSON.stringify({ ...form, userId: data.userId }));
-      nav("/welcome");
+      nav("/home");
     } catch (err) {
       console.error(err);
       alert("Registration failed");

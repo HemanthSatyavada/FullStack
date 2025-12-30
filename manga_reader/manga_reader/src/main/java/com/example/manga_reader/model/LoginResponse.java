@@ -6,15 +6,7 @@ public class LoginResponse {
     private String message;
     private String firstName;
     private String lastName;
-    private String token;
-
-    public String getToken() {
-        return token;
-    }
-
-    public void setToken(String token) {
-        this.token = token;
-    }
+    
 
     public String getFirstName() {
         return firstName;
